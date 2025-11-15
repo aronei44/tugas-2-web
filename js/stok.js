@@ -140,10 +140,17 @@ const app = Vue.createApp({
     },
     simpan() {
       if (this.modal.mode === 'tambah') {
+        const data = this.modal.data
+        for (key in data) {
+          if (data[key].length === 0) {
+            alert('Mohon isi semua field')
+            return
+          }
+        }
         globalData.stok = [
           ...globalData.stok,
           {
-            ...this.modal.data
+            ...data
           }
         ]
         this.updateStok(globalFilter)
