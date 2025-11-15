@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="/js/index.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <title>Stok</title>
+    <script src="https://unpkg.com/vue@3"></script>
+</head>
+
+<body>
+    <div class="p-4 flex justify-center" id="stok">
+        <div class="relative overflow-x-auto bg-neutral-primary-soft rounded-lg border border-default w-2/3 p-2 shadow-xl">
+            <div class="p-4">
+                <h1 class="text-4xl">Stok Buku</h1>
+                <hr />
+                <div class="flex py-4 space-x-4">
+                    <div>
+                        <label for="upbjj">UPBJJ</label>
+                        <br/>
+                        <select id="upbjj" class="px-4 border-b" v-model="filter.upbjj">
+                            <option value="">-- Pilih Semua --</option>
+                            <option v-for="upbjj in upbjjList" :value="upbjj">{{upbjj}}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="kategori">Kategori</label>
+                        <br/>
+                        <select id="kategori" class="px-4 border-b" v-model="filter.kategori">
+                            <option value="">-- Pilih Semua --</option>
+                            <option v-for="kategori in kategoriList" :value="kategori">{{kategori}}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="paket">Paket</label>
+                        <br/>
+                        <select id="paket" class="px-4 border-b" v-model="filter.paket">
+                            <option value="">-- Pilih Semua --</option>
+                            <option v-for="item in paketList" :value="item.kode">{{item.nama}}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="status">Status</label>
+                        <br/>
+                        <select id="status" class="px-4 border-b" v-model="filter.status">
+                            <option value="">-- Pilih Semua --</option>
+                            <option v-for="item in statusList" :value="item.value">{{item.label}}</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="sort">Sort</label>
+                        <br/>
+                        <select id="sort" class="px-4 border-b" v-model="filter.sort">
+                            <option value="">-- Pilih Semua --</option>
+                            <option v-for="item in sortList" :value="item.value">{{item.label}}</option>
+                        </select>
+                    </div>
+                    <div v-if="filter.sort?.length > 0">
+                        <label for="direction">Direction</label>
+                        <br/>
+                        <select id="direction" class="px-4 border-b" v-model="filter.direction">
+                            <option value="asc">Ascending</option>
+                            <option value="desc">Descending</option>
+                        </select>
+                    </div>
+                    <div class="self-end">
+                        <button class="bg-red-600 py-2 px-4 rounded-md text-white cursor-pointer" @click="resetFilter()">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <table class="table-auto border border-gray-500 w-full">
+                <thead class="text-sm text-body bg-neutral-secondary-soft border-b rounded-base border-default">
+                    <tr>
+                        <th scope="col" class="px-6 py-3 font-medium">Kode</th>
+                        <th scope="col" class="px-6 py-3 font-medium">Judul</th>
+                        <th scope="col" class="px-6 py-3 font-medium">Kategori</th>
+                        <th scope="col" class="px-6 py-3 font-medium">UPBJJ</th>
+                        <th scope="col" class="px-6 py-3 font-medium">Lokasi Rak</th>
+                        <th scope="col" class="px-6 py-3 font-medium">Harga</th>
+                        <th scope="col" class="px-6 py-3 font-medium">Jumlah</th>
+                        <th scope="col" class="px-6 py-3 font-medium">Batas Minimum</th>
+                        <th scope="col" class="px-6 py-3 font-medium">Status</th>
+                        <th scope="col" class="px-6 py-3 font-medium">Catatan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="item in stok">
+                        <td class="px-6 py-3">{{item.kode}}</td>
+                        <td class="px-6 py-3">{{item.judul}}</td>
+                        <td class="px-6 py-3">{{item.kategori}}</td>
+                        <td class="px-6 py-3">{{item.upbjj}}</td>
+                        <td class="px-6 py-3">{{item.lokasiRak}}</td>
+                        <td class="px-6 py-3">{{rupiah(item.harga)}}</td>
+                        <td class="px-6 py-3">{{item.qty}}</td>
+                        <td class="px-6 py-3">{{item.safety}}</td>
+                        <td class="px-6 py-3 text-center">
+                            <div v-if="item.qty === 0" class="bg-red-600 text-white py-1 px-4 rounded-md">Kosong</div>
+                            <div v-if="item.qty < item.safety" class="bg-yellow-600 text-white py-1 px-4 rounded-md">Menipis</div>
+                            <div v-if="item.qty >= item.safety" class="bg-green-600 text-white py-1 px-4 rounded-md">Aman</div>
+                        </td>
+                        <td class="px-6 py-3" v-html="item.catatanHTML"></td>
+                    </tr>
+    
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+<script src="js/stok.js"></script>
+
+</html>
