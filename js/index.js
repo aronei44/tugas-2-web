@@ -65,6 +65,7 @@ const globalData = {
       tanggalKirim: "2025-08-25",
       paket: "PAKET-UT-001",
       total: 120000,
+      nomorDO: "DO2025-0001",
       perjalanan: [
         { waktu: "2025-08-25 10:12:20", keterangan: "Penerimaan di Loket: TANGSEL" },
         { waktu: "2025-08-25 14:07:56", keterangan: "Tiba di Hub: JAKSEL" },

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="/js/index.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <title>Stok</title>
+    <script src="https://unpkg.com/vue@3"></script>
+</head>
+
+<body>
+    <div class="flex justify-center" id="stok">
+        <div class="fixed top-2 left-2 text-blue-600">
+            <a href="/index.html">Kembali</a>
+        </div>
+        <div class="relative overflow-x-auto bg-neutral-primary-soft rounded-lg border border-default w-2/3 p-2 shadow-xl m-4">
+            <div class="p-4">
+                <div class="flex justify-between py-2">
+                    <h1 class="text-4xl">Track DO</h1>
+                    <button class="bg-green-600 py-2 px-4 rounded-md text-white cursor-pointer" @click="setModalAdd()">
+                        + Tambah
+                    </button>
+                </div>
+                <hr /><div class="flex py-4 space-x-4">
+                    <div>
+                        <label for="nomorDO">Nomor DO</label>
+                        <br />
+                        <input id="nomorDO" v-model="nomorDO" class="border-b"/>
+                    </div>
+                    <div class="self-end">
+                        <button class="bg-yellow-600 py-2 px-4 rounded-md text-white cursor-pointer" @click="cari()">
+                            Cari
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div v-if="selected">
+                <div class="p-4 text-white bg-blue-800/80 rounded-lg my-4">
+                    <div class="flex justify-between">
+                        <div>
+                            <h3 class="font-bold text-lg">{{selected.nim}} - {{selected.nama}}</h3>
+                            <h4 class="font-semibold text-lg">{{selected.nomorDO}}</h4>
+                        </div>
+                        <p>{{selected.tanggalKirim}}</p>
+                    </div>
+                    <p class="text-sm">{{selected.ekspedisi}} - {{selected.status}}</p>
+                    <p class="text-sm"></p>
+                    <p class="text-sm">{{selected.paket}} - {{rupiah(selected.total)}}</p>
+                </div>
+                <p>Perjalanan Paket</p>
+                <div class="grid grid-cols-3 py-6 relative" v-for="(item, index) in selected.perjalanan" :key="index">
+                    <div v-if="index !== 0" class="absolute left-[7px] top-0 w-0.5 h-1/2 bg-yellow-400"></div>
+                    <div v-if="index !== selected.perjalanan?.length - 1" class="absolute left-[7px] bottom-0 w-0.5 h-1/2 bg-yellow-400"></div>
+                    <div class="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-yellow-500 rounded-full"></div>
+            
+                    <p class="col-span-2 text-gray-800 pl-8">{{item.keterangan || ''}}</p>
+                    <p class="col-span-1 text-right text-gray-500">{{item.waktu || ''}}</p>
+                </div>
+            </div>
+        </div>
+        <div v-if="modal.show" class="fixed w-full h-full bg-slate-500/5 flex justify-center items-center">
+            <div class="p-4 rounded-xl bg-white shadow-xl border border-slate-300 w-fit min-w-1/3">
+                <h2 class="text-3xl">Tambah DO</h2>
+                <hr />
+                <div class="w-full my-2">
+                    <label for="data.nomorDO">Nomor DO</label>
+                    <br />
+                    <input id="data.nomorDO" class="w-full border-b" :disabled="true" v-model="modal.data.nomorDO"/>
+                </div>
+                <div class="w-full my-2">
+                    <label for="data.nim">NIM</label>
+                    <br />
+                    <input id="data.nim" class="w-full border-b" v-model="modal.data.nim" @input="modal.data.nim = modal.data.nim.replace(/[^0-9]/g, '')"/>
+                </div>
+                <div class="w-full my-2">
+                    <label for="data.nama">Nama</label>
+                    <br />
+                    <input id="data.nama" class="w-full border-b" v-model="modal.data.nama"/>
+                </div>
+                <div class="w-full my-2">
+                    <label for="data.ekspedisi">Ekspedisi</label>
+                    <br />
+                    <select id="data.ekspedisi" class="w-full border-b" v-model="modal.data.ekspedisi">
+                        <option value="">Pilih Ekspedisi</option>
+                        <option v-for="ekspedisi in pengirimanList" :value="ekspedisi.kode">{{ekspedisi.kode}} - {{ekspedisi.nama}}</option>
+                    </select>
+                </div>
+                <div class="w-full my-2">
+                    <label for="data.paket">Paket</label>
+                    <br />
+                    <select id="data.paket" class="w-full border-b" v-model="modal.data.paket">
+                        <option value="">Pilih Paket</option>
+                        <option v-for="paket in paketList" :value="paket.kode">{{paket.nama}}</option>
+                    </select>
+                </div>
+                <div class="w-full my-2">
+                    <label for="data.total">Total</label>
+                    <br />
+                    <input id="data.total" type="number" class="w-full border-b" :disabled="true" v-model="modal.data.total"/>
+                </div>
+                <table class="table-auto border border-gray-500 w-full">
+                    <thead class="text-sm text-body bg-neutral-secondary-soft border-b rounded-base border-default">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 font-medium">Kode</th>
+                            <th scope="col" class="px-6 py-3 font-medium">Judul</th>
+                            <th scope="col" class="px-6 py-3 font-medium">Kategori</th>
+                            <th scope="col" class="px-6 py-3 font-medium">Harga</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="item in modal.data.stok || []">
+                            <td class="px-6 py-3">{{item.kode}}</td>
+                            <td class="px-6 py-3">{{item.judul}}</td>
+                            <td class="px-6 py-3">{{item.kategori}}</td>
+                            <td class="px-6 py-3">{{rupiah(item.harga)}}</td>
+                        </tr>
+                
+                    </tbody>
+                </table>
+                <button class="bg-green-600 py-2 px-4 rounded-md text-white cursor-pointer" @click="simpan()">
+                    Simpan
+                </button>
+                <button class="bg-red-600 py-2 px-4 rounded-md text-white cursor-pointer ml-4" @click="closeModal()">
+                    Batal
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+<script src="js/track.js"></script>
+
+</html>
