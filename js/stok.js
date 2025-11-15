@@ -40,6 +40,21 @@ const app = Vue.createApp({
         status: '',
         sort: '',
         direction: 'asc',
+      },
+      modal: {
+        show: false,
+        mode: '',
+        data: {
+          kode: "",
+          judul: "",
+          kategori: "",
+          upbjj: "",
+          lokasiRak: "",
+          harga: 0,
+          qty: 0,
+          safety: 0,
+          catatanHTML: ""
+        }
       }
     };
   },
@@ -90,6 +105,50 @@ const app = Vue.createApp({
       }
 
       this.stok = newStok
+    },
+    setModal(show) {
+      this.modal = {
+        ...this.modal,
+        show
+      }
+    },
+    setData(data) {
+      this.modal = {
+        ...this.modal,
+        mode: 'edit',
+        data
+      }
+      this.setModal(true)
+    },
+    setModalAdd() {
+      this.modal = {
+        ...this.modal,
+        mode: 'tambah',
+        data: {
+          kode: "",
+          judul: "",
+          kategori: "",
+          upbjj: "",
+          lokasiRak: "",
+          harga: 0,
+          qty: 0,
+          safety: 0,
+          catatanHTML: ""
+        }
+      }
+      this.setModal(true)
+    },
+    simpan() {
+      if (this.modal.mode === 'tambah') {
+        globalData.stok = [
+          ...globalData.stok,
+          {
+            ...this.modal.data
+          }
+        ]
+        this.updateStok(globalFilter)
+      }
+      this.setModal(false)
     }
   },
   mounted() {
