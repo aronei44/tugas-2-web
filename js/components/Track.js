@@ -56,6 +56,9 @@ export const Track = (async () => {
             closeModal() {
                 this.modal = { show: false, data: null };
             },
+            closeModalTrack() {
+                this.modalTrack = { show: false, data: null };
+            },
             tambahTrack() {
                 this.modalTrack = { show: true, data: {
                     keterangan: ""

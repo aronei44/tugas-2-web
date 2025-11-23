@@ -122,12 +122,12 @@
     }
 
     </script>
-
     <script type="module">
         
         import { Home } from "./js/components/Home.js";
         import { Stok } from "./js/components/Stok.js";
         import { Track } from "./js/components/Track.js";
+        import { Modal } from "./js/components/modal.js";
 
         const router = VueRouter.createRouter({
             history: VueRouter.createWebHashHistory(),
@@ -140,8 +140,10 @@
 
         const app = Vue.createApp({});
         app.use(router);
+        app.component('app-modal', Modal)
         app.mount("#app");
     </script>
+    <script src="./js/components/modal.js"></script>
 </body>
 
 </html>

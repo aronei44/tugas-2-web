@@ -13,7 +13,7 @@
             <div class="flex py-4 space-x-4">
                 <div>
                     <label for="nomorDO">Nomor DO</label><br />
-                    <input id="nomorDO" v-model="nomorDO" class="border-b" />
+                    <input id="nomorDO" v-model="nomorDO" class="border-b" @keyup.esc="nomorDO = ''" @keyup.enter="cari()" />
                 </div>
                 <div class="self-end">
                     <button class="bg-yellow-600 py-2 px-4 rounded-md text-white cursor-pointer" @click="cari()">
@@ -50,87 +50,82 @@
             </div>
         </div>
     </div>
-
-    <div v-if="modal.show" class="fixed w-full h-full bg-slate-500/5 flex justify-center items-center">
-        <div class="p-4 rounded-xl bg-white shadow-xl border border-slate-300 w-fit min-w-1/3">
-            <h2 class="text-3xl">Tambah DO</h2>
-            <hr />
-            <div class="w-full my-2">
-                <label>Nomor DO</label>
-                <input class="w-full border-b" :disabled="true" v-model="modal.data.nomorDO" />
-            </div>
-
-            <div class="w-full my-2">
-                <label>NIM</label>
-                <input class="w-full border-b" v-model="modal.data.nim"
-                    @input="modal.data.nim = modal.data.nim.replace(/[^0-9]/g,'')" />
-            </div>
-
-            <div class="w-full my-2">
-                <label>Nama</label>
-                <input class="w-full border-b" v-model="modal.data.nama" />
-            </div>
-
-            <div class="w-full my-2">
-                <label>Ekspedisi</label>
-                <select class="w-full border-b" v-model="modal.data.ekspedisi">
-                    <option value="">Pilih Ekspedisi</option>
-                    <option v-for="e in pengirimanList" :value="e.kode">
-                        {{e.kode}} - {{e.nama}}
-                    </option>
-                </select>
-            </div>
-
-            <div class="w-full my-2">
-                <label>Paket</label>
-                <select class="w-full border-b" v-model="modal.data.paket">
-                    <option value="">Pilih Paket</option>
-                    <option v-for="p in paketList" :value="p.kode">
-                        {{p.nama}}
-                    </option>
-                </select>
-            </div>
-
-            <div class="w-full my-2">
-                <label>Total</label>
-                <input type="number" class="w-full border-b" disabled v-model="modal.data.total" />
-            </div>
-
-            <table class="table-auto border border-gray-500 w-full">
-                <thead>
-                    <tr>
-                        <th class="px-6 py-3">Kode</th>
-                        <th class="px-6 py-3">Judul</th>
-                        <th class="px-6 py-3">Kategori</th>
-                        <th class="px-6 py-3">Harga</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="item in modal.data.stok || []">
-                        <td class="px-6 py-3">{{item.kode}}</td>
-                        <td class="px-6 py-3">{{item.judul}}</td>
-                        <td class="px-6 py-3">{{item.kategori}}</td>
-                        <td class="px-6 py-3">{{rupiah(item.harga)}}</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <button class="bg-green-600 py-2 px-4 rounded-md text-white" @click="simpan()">Simpan</button>
-            <button class="bg-red-600 py-2 px-4 rounded-md text-white ml-4" @click="closeModal()">Batal</button>
+    <app-modal :show="modal.show" @close="modal.show = false">
+        <h2 class="text-3xl">Tambah DO</h2>
+        <hr />
+        <div class="w-full my-2">
+            <label>Nomor DO</label>
+            <input class="w-full border-b" :disabled="true" v-model="modal.data.nomorDO" />
         </div>
-    </div>
-    <div v-if="modalTrack.show" class="fixed w-full h-full bg-slate-500/5 flex justify-center items-center">
-        <div class="p-4 rounded-xl bg-white shadow-xl border border-slate-300 w-fit min-w-1/3">
-            <h2 class="text-3xl">Update Track</h2>
-            <hr />
 
-            <div class="w-full my-2">
-                <label>Keterangan</label>
-                <input class="w-full border-b" v-model="modalTrack.data.keterangan" />
-            </div>
-
-            <button class="bg-green-600 py-2 px-4 rounded-md text-white" @click="simpanTrack()">Simpan</button>
-            <button class="bg-red-600 py-2 px-4 rounded-md text-white ml-4" @click="closeModalTrack()">Batal</button>
+        <div class="w-full my-2">
+            <label>NIM</label>
+            <input class="w-full border-b" v-model="modal.data.nim"
+                @input="modal.data.nim = modal.data.nim.replace(/[^0-9]/g,'')" />
         </div>
-    </div>
+
+        <div class="w-full my-2">
+            <label>Nama</label>
+            <input class="w-full border-b" v-model="modal.data.nama" />
+        </div>
+
+        <div class="w-full my-2">
+            <label>Ekspedisi</label>
+            <select class="w-full border-b" v-model="modal.data.ekspedisi">
+                <option value="">Pilih Ekspedisi</option>
+                <option v-for="e in pengirimanList" :value="e.kode">
+                    {{e.kode}} - {{e.nama}}
+                </option>
+            </select>
+        </div>
+
+        <div class="w-full my-2">
+            <label>Paket</label>
+            <select class="w-full border-b" v-model="modal.data.paket">
+                <option value="">Pilih Paket</option>
+                <option v-for="p in paketList" :value="p.kode">
+                    {{p.nama}}
+                </option>
+            </select>
+        </div>
+
+        <div class="w-full my-2">
+            <label>Total</label>
+            <input type="number" class="w-full border-b" disabled v-model="modal.data.total" />
+        </div>
+
+        <table class="table-auto border border-gray-500 w-full">
+            <thead>
+                <tr>
+                    <th class="px-6 py-3">Kode</th>
+                    <th class="px-6 py-3">Judul</th>
+                    <th class="px-6 py-3">Kategori</th>
+                    <th class="px-6 py-3">Harga</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="item in modal.data.stok || []">
+                    <td class="px-6 py-3">{{item.kode}}</td>
+                    <td class="px-6 py-3">{{item.judul}}</td>
+                    <td class="px-6 py-3">{{item.kategori}}</td>
+                    <td class="px-6 py-3">{{rupiah(item.harga)}}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <button class="bg-green-600 py-2 px-4 rounded-md text-white" @click="simpan()">Simpan</button>
+        <button class="bg-red-600 py-2 px-4 rounded-md text-white ml-4" @click="closeModal()">Batal</button>
+    </app-modal>
+    <app-modal :show="modalTrack.show" @close="modalTrack.show = false">
+        <h2 class="text-3xl">Update Track</h2>
+        <hr />
+
+        <div class="w-full my-2">
+            <label>Keterangan</label>
+            <input class="w-full border-b" v-model="modalTrack.data.keterangan" />
+        </div>
+
+        <button class="bg-green-600 py-2 px-4 rounded-md text-white" @click="simpanTrack()">Simpan</button>
+        <button class="bg-red-600 py-2 px-4 rounded-md text-white ml-4" @click="closeModalTrack()">Batal</button>
+    </app-modal>
 </div>
