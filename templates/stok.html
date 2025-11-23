@@ -1,0 +1,208 @@
+<div class="flex justify-center">
+    <div
+        class="relative overflow-x-auto bg-neutral-primary-soft rounded-lg border border-default w-fit p-2 shadow-xl m-4">
+        <div class="p-4">
+            <div class="flex justify-between py-2">
+                <h1 class="text-4xl">Stok Buku</h1>
+                <button class="bg-green-600 py-2 px-4 rounded-md text-white cursor-pointer" @click="setModalAdd()">
+                    + Tambah
+                </button>
+            </div>
+            <hr />
+
+            <div class="flex py-4 space-x-4">
+                <div>
+                    <label for="upbjj">UPBJJ</label><br />
+                    <select id="upbjj" class="px-4 border-b" v-model="filter.upbjj">
+                        <option value="">-- Pilih Semua --</option>
+                        <option v-for="upbjj in upbjjList" :value="upbjj">{{upbjj}}</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="kategori">Kategori</label><br />
+                    <select id="kategori" class="px-4 border-b" v-model="filter.kategori">
+                        <option value="">-- Pilih Semua --</option>
+                        <option v-for="kategori in kategoriList" :value="kategori">{{kategori}}</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="paket">Paket</label><br />
+                    <select id="paket" class="px-4 border-b" v-model="filter.paket">
+                        <option value="">-- Pilih Semua --</option>
+                        <option v-for="item in paketList" :value="item.kode">{{item.nama}}</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="status">Status</label><br />
+                    <select id="status" class="px-4 border-b" v-model="filter.status">
+                        <option value="">-- Pilih Semua --</option>
+                        <option v-for="item in statusList" :value="item.value">{{item.label}}</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="sort">Sort</label><br />
+                    <select id="sort" class="px-4 border-b" v-model="filter.sort">
+                        <option value="">-- Pilih Semua --</option>
+                        <option v-for="item in sortList" :value="item.value">{{item.label}}</option>
+                    </select>
+                </div>
+
+                <div v-if="filter.sort?.length > 0">
+                    <label for="direction">Direction</label><br />
+                    <select id="direction" class="px-4 border-b" v-model="filter.direction">
+                        <option value="asc">Ascending</option>
+                        <option value="desc">Descending</option>
+                    </select>
+                </div>
+
+                <div class="self-end">
+                    <button class="bg-red-600 py-2 px-4 rounded-md text-white cursor-pointer" @click="resetFilter()">
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <table class="table-auto border border-gray-500 w-full">
+            <thead class="text-sm text-body bg-neutral-secondary-soft border-b rounded-base border-default">
+                <tr>
+                    <th class="px-6 py-3 font-medium">Kode</th>
+                    <th class="px-6 py-3 font-medium">Judul</th>
+                    <th class="px-6 py-3 font-medium">Kategori</th>
+                    <th class="px-6 py-3 font-medium">UPBJJ</th>
+                    <th class="px-6 py-3 font-medium">Lokasi Rak</th>
+                    <th class="px-6 py-3 font-medium">Harga</th>
+                    <th class="px-6 py-3 font-medium">Jumlah</th>
+                    <th class="px-6 py-3 font-medium">Batas Minimum</th>
+                    <th class="px-6 py-3 font-medium">Status</th>
+                    <th class="px-6 py-3 font-medium">Catatan</th>
+                    <th class="px-6 py-3 font-medium">Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr v-for="item in stok">
+                    <td class="px-6 py-3">{{item.kode}}</td>
+                    <td class="px-6 py-3">{{item.judul}}</td>
+                    <td class="px-6 py-3">{{item.kategori}}</td>
+                    <td class="px-6 py-3">{{item.upbjj}}</td>
+                    <td class="px-6 py-3">{{item.lokasiRak}}</td>
+                    <td class="px-6 py-3">{{rupiah(item.harga)}}</td>
+                    <td class="px-6 py-3">{{item.qty}}</td>
+                    <td class="px-6 py-3">{{item.safety}}</td>
+
+                    <td class="px-6 py-3 text-center">
+                        <div v-if="item.qty === 0" class="bg-red-600 text-white py-1 px-4 rounded-md">Kosong</div>
+                        <div v-if="item.qty < item.safety && item.qty !== 0"
+                            class="bg-yellow-600 text-white py-1 px-4 rounded-md">Menipis</div>
+                        <div v-if="item.qty >= item.safety && item.qty !== 0"
+                            class="bg-green-600 text-white py-1 px-4 rounded-md">Aman</div>
+                    </td>
+
+                    <td class="px-6 py-3" v-html="item.catatanHTML"></td>
+
+                    <td>
+                        <button class="cursor-pointer bg-green-600 px-2 py-1 rounded-lg text-white mr-2" @click="setData(item)">Ubah</button>
+                        <button class="cursor-pointer bg-red-600 px-2 py-1 rounded-lg text-white mr-2" @click="deleteData(item)">Hapus</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div v-if="modal.show" class="fixed w-full h-full bg-slate-500/5 flex justify-center items-center">
+        <div class="p-4 rounded-xl bg-white shadow-xl border border-slate-300 w-fit min-w-1/3">
+            <h2 class="text-3xl">{{modal.mode === 'edit' ? 'Edit' : 'Tambah'}} Buku</h2>
+            <hr />
+
+            <div class="w-full my-2">
+                <label for="kode">Kode</label><br />
+                <input id="kode" class="w-full border-b" :disabled="modal.mode === 'edit'" v-model="modal.data.kode" />
+            </div>
+
+            <div class="w-full my-2">
+                <label for="data.judul">Judul</label><br />
+                <input id="data.judul" class="w-full border-b" :disabled="modal.mode === 'edit'"
+                    v-model="modal.data.judul" />
+            </div>
+
+            <div class="w-full my-2">
+                <label for="data.kategori">Kategori</label><br />
+                <select id="data.kategori" class="w-full border-b" v-model="modal.data.kategori"
+                    :disabled="modal.mode === 'edit'">
+                    <option value="">Pilih Kategori</option>
+                    <option v-for="kategori in kategoriList" :value="kategori">{{kategori}}</option>
+                </select>
+            </div>
+
+            <div class="w-full my-2">
+                <label for="data.upbjj">UPBJJ</label><br />
+                <select id="data.upbjj" class="w-full border-b" :disabled="modal.mode === 'edit'"
+                    v-model="modal.data.upbjj">
+                    <option value="">Pilih UPBJJ</option>
+                    <option v-for="upbjj in upbjjList" :value="upbjj">{{upbjj}}</option>
+                </select>
+            </div>
+
+            <div class="w-full my-2">
+                <label for="data.lokasi">Lokasi Rak</label><br />
+                <input id="data.lokasi" class="w-full border-b" :disabled="modal.mode === 'edit'"
+                    v-model="modal.data.lokasiRak" />
+            </div>
+
+            <div class="w-full my-2">
+                <label for="data.harga">Harga</label><br />
+                <input id="data.harga" type="number" class="w-full border-b" :disabled="modal.mode === 'edit'"
+                    v-model="modal.data.harga" />
+            </div>
+
+            <div class="w-full my-2">
+                <label for="data.jumlah">Jumlah</label><br />
+                <input id="data.jumlah" type="number" class="w-full border-b" v-model="modal.data.qty" />
+            </div>
+
+            <div class="w-full my-2">
+                <label for="data.minimum">Minimum</label><br />
+                <input id="data.minimum" type="number" class="w-full border-b" :disabled="modal.mode === 'edit'"
+                    v-model="modal.data.safety" />
+            </div>
+
+            <div class="w-full my-2">
+                <label for="data.catatan">Catatan</label><br />
+                <textarea id="data.catatan" class="w-full border-b" :disabled="modal.mode === 'edit'"
+                    v-model="modal.data.catatanHTML"></textarea>
+            </div>
+
+            <button class="bg-green-600 py-2 px-4 rounded-md text-white cursor-pointer" @click="simpan()">
+                Simpan
+            </button>
+        </div>
+    </div>
+    <div v-if="modalDelete.show" class="fixed w-full h-full bg-slate-500/5 flex justify-center items-center">
+        <div class="p-4 rounded-xl bg-white shadow-xl border border-slate-300 w-fit min-w-1/3">
+            <h2 class="text-3xl">Hapus Buku</h2>
+            <hr />
+        
+            <div class="w-full my-2">
+                <label for="datahapus.kode">Kode</label><br />
+                <input id="datahapus.kode" class="w-full border-b" :disabled="true" v-model="modalDelete.data.kode" />
+            </div>
+            
+            <div class="w-full my-2">
+                <label for="datahapus.judul">Judul</label><br />
+                <input id="datahapus.judul" class="w-full border-b" :disabled="true" v-model="modalDelete.data.judul" />
+            </div>
+            
+            <button class="bg-red-600 py-2 px-4 rounded-md text-white cursor-pointer mr-2" @click="hapusBuku()">
+                Hapus
+            </button>
+            <button class="bg-blue-600 py-2 px-4 rounded-md text-white cursor-pointer" @click="hideHapus()">
+                Batal
+            </button>
+        </div>
+    </div>
+</div>
